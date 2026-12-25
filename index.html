@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>בית כנסת ציון ישראל</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ציון ישראל">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="preconnect" href="https://drive.google.com">
+  <link rel="preconnect" href="https://www.hebcal.com">
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby_MOsKKLtAbbAxUc2AKXMHSZSyCZyrwRNWJfA9LlJr70hn5zqEg9axCnDcZENEPEb4/exec";
+
+    async function callServerApi(action, payload = {}) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, ...payload })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || "שגיאת שרת");
+      return json.data;
+    }
+
+    (function(){
+      try{
+        if (/\/macros\/u\/\d+\//.test(location.pathname)){
+          location.replace(location.href.replace(/\/u\/\d+\//,'/'));
+        }
+      }catch(e){}
+    })();
+  </script>
+  <style>
+    :root{
+      --brand:#276ef1; --brand-soft:#e8f0ff; --ink:#111; --muted:#667085;
+      --bg:#f7f9fc; --card:#fff; --radius:16px;
+
+      /* ניתנים לשינוי דרך Config */
+      --logo-size:84px;
+      --title-size:32px;
+      --subtitle-size:18px;
+      --notice-size:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+    a{color:var(--brand);text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* Header עם רקע גלי */
+    .header{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,#5a8cff,#2f6fe6);padding:16px 16px 70px}
+    .header-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .bsd{font-weight:700}.he-date{opacity:.95}
+    .title-wrap{display:flex;align-items:center;gap:14px;margin-top:12px}
+    .logo{width:var(--logo-size);height:var(--logo-size);border-radius:50%;border:3px solid rgba(255,255,255,.7);background:#fff;object-fit:cover;object-position:center}
+    .titles h1{margin:0;font-size:var(--title-size)}
+    .titles h2{margin:2px 0 0;font-weight:500;font-size:var(--subtitle-size)}
+    .titles .notice{margin-top:6px;font-size:var(--notice-size);opacity:.95}
+    .wave{position:absolute;left:0;right:0;bottom:-1px;height:90px}
+    .wave svg{width:100%;height:100%}
+
+    /* Layout */
+    .container{max-width:1100px;margin:0 auto 40px;padding:0 12px}
+    .panel-launcher{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px 0 10px}
+    .panel-fold-note,.video-return-note{font-size:0.8125rem;line-height:1.5;color:#475467;margin:6px 0 10px}
+    .video-return-note{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    .panel-toggle{min-width:190px;border:0;border-radius:999px;background:#1c56c9;color:#fff;padding:12px 20px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(28,86,201,.25)}
+    .panel-toggle:hover,.panel-toggle:focus-visible{background:#0f3f9f;outline:3px solid #b9d0ff;outline-offset:2px}
+    .panel-toggle[aria-expanded="true"]{background:#163f98}
+    .panel-launcher .panel-toggle[aria-expanded="true"]{
+      background:#09275e;
+      box-shadow:inset 0 -4px 0 #9cc4ff;
+    }
+    .grid{display:grid;gap:14px;grid-template-columns:1fr;margin-top:0}
+    @media (min-width:900px){
+      .grid{grid-template-columns:240px minmax(0,1fr) 290px;transition:grid-template-columns .2s ease}
+      .grid.nav-collapsed{grid-template-columns:minmax(0,1fr) 290px}
+      .grid.schedule-collapsed{grid-template-columns:240px minmax(0,1fr)}
+      .grid.nav-collapsed.schedule-collapsed{display:block}
+      .grid.nav-collapsed.schedule-collapsed .main-center{width:100%;max-width:none}
+    }
+
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:0 8px 24px rgba(2,19,79,.06);padding:14px}
+    .card h3{margin-top:0}
+
+    /* לחיצים (שמאל) */
+    .nav-btn{width:100%;display:block;text-align:center;padding:14px 12px;margin-bottom:10px;border-radius:999px;border:2px solid #1c56c9;background:#fff;color:#1c56c9;font-weight:700;font-size:16px;cursor:pointer}
+    .nav-btn.active{background:#1c56c9;color:#fff}
+    .nav-home{border-style:dashed;color:#0f3aa7;border-color:#0f3aa7}
+    .nav-home:hover{background:#eef4ff}
+
+    /* אזור המרכז: פיצ'ר + תוכן */
+    .featured{display:flex;flex-direction:column;gap:10px}
+    .featured>img{width:100%;height:auto;border-radius:12px;object-fit:contain;cursor:zoom-in}
+    .featured.hidden{display:none}
+    .featured .f-title{font-weight:800;font-size:20px}
+    .featured .f-text{color:var(--muted);line-height:1.6}
+    .featured .f-actions a{display:inline-block;border-radius:999px;border:2px solid #1c56c9;padding:10px 14px;font-weight:700}
+    .central-document{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;padding:14px;border:1px solid #d7e0ff;border-radius:14px;background:#f6f9ff}
+    .central-document-label{margin:0;font-size:20px;color:#163f98}
+    .community-greetings{padding:10px 12px;border-radius:12px;background:#f6f9ff;border:1px solid #d7e0ff}
+    .greetings-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .greetings-heading h2{margin:0;font-size:1rem;color:#163f98}
+    .greetings-heading button{min-height:44px;font:inherit;cursor:pointer}
+    .community-greetings p{margin:6px 0;overflow-wrap:anywhere}
+    .community-greetings details{margin-top:6px}
+    .community-greetings summary{cursor:pointer;color:#163f98}
+    .greetings-divider{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0;color:#a57821}
+    .greetings-divider::before,.greetings-divider::after{content:'';height:1px;width:min(34%,140px);background:currentColor}
+    .greetings-divider span{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+    #greetingDialog{width:min(92vw,450px);max-height:85dvh;border:1px solid #d7e0ff;border-radius:16px;padding:18px;color:inherit}
+    #greetingDialog::backdrop{background:#071528aa}
+    #greetingDialog label{display:block;margin:10px 0}
+    #greetingDialog :is(input,select,textarea){display:block;width:100%;padding:8px;font:inherit}
+    .central-preview-window{height:clamp(140px,40vw,208px);overflow:hidden;border:1px solid #d7e0ff;border-radius:8px;background:#fff}
+    .central-preview{display:block;width:100%;height:auto}
+    .central-preview-pdf{display:block;width:100%;height:550px;border:0;pointer-events:none}
+    .central-document .f-text{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .mobile-nav-action{display:none}
+    .weekly-feature{margin-top:8px;padding:14px;border:2px solid #d7e0ff;border-radius:14px;background:#f8faff}
+    .weekly-feature h3{margin:0 0 8px;color:#163f98}
+    .weekly-media-frame{position:relative;width:100%;overflow:hidden;border:1px solid #d7e0ff;border-radius:12px;background:#eef2f7;display:flex;align-items:center;justify-content:center}
+    .weekly-media-frame.portrait{aspect-ratio:210/297;max-height:76vh}
+    .weekly-media-frame.landscape{aspect-ratio:297/210}
+    .weekly-media-frame.auto{min-height:220px}
+    .weekly-media-frame img{width:100%;height:100%;border:0;border-radius:10px;object-fit:contain;cursor:zoom-in;background:#fff}
+    .weekly-media-frame iframe{width:100%;height:100%;min-height:520px;border:0;border-radius:10px;background:#fff}
+    .weekly-document-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:260px;padding:24px;text-align:center;color:#163f98}
+    .weekly-document-placeholder .doc-icon{font-size:64px}
+    .weekly-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .weekly-story-media{width:100%;overflow:hidden;border:1px solid #d7e0ff;border-radius:12px;background:#fff}
+    .weekly-story-media img{display:block;width:100%;height:auto;max-height:480px;object-fit:contain;cursor:zoom-in;margin:auto}
+    .weekly-feature p{color:var(--muted);line-height:1.6}
+    .weekly-info{margin-top:8px;padding:14px;border:2px solid #cfe8d5;border-radius:14px;background:#f5fbf6}
+    .weekly-info h3{margin:0 0 8px;color:#176b36}
+    .weekly-info p{margin:0 0 12px;color:var(--muted);line-height:1.6}
+
+    .side-panel.panel-collapsed{display:none}
+
+    /* מציג מסמך במסך מלא */
+    .document-viewer{position:fixed;inset:0;z-index:10050;background:rgba(8,15,31,.96);display:none;flex-direction:column;color:#fff}
+    .document-viewer.open{display:flex}
+    .viewer-toolbar{display:flex;align-items:center;gap:8px;padding:8px;background:#111b31;flex-wrap:wrap}
+    .viewer-title{font-weight:800;flex:1;min-width:140px}
+    .viewer-btn{border:1px solid rgba(255,255,255,.55);border-radius:999px;background:#fff;color:#163f98;padding:9px 12px;font-weight:800;cursor:pointer}
+    .viewer-stage{flex:1;overflow:scroll;display:flex;align-items:flex-start;justify-content:center;padding:14px;touch-action:pan-x pan-y pinch-zoom;scrollbar-width:auto;scrollbar-color:#2f7cff #111b31}
+    .viewer-stage::-webkit-scrollbar{width:15px;height:15px;background:#111b31}
+    .viewer-stage::-webkit-scrollbar-track{background:#111b31;border-left:1px solid #31405f}
+    .viewer-stage::-webkit-scrollbar-thumb{background:#2f7cff;border:3px solid #111b31;border-radius:999px;min-height:48px}
+    .viewer-stage::-webkit-scrollbar-thumb:hover{background:#65a0ff}
+    .viewer-stage::-webkit-scrollbar-corner{background:#111b31}
+    .viewer-stage img{display:block;max-width:none;width:min(100%,900px);height:auto;transform-origin:top center;transition:transform .15s ease;background:#fff}
+    .viewer-stage iframe{width:100%;height:100%;min-height:70vh;border:0;background:#fff;border-radius:8px}
+    .viewer-stage video{display:block;max-width:100%;max-height:82vh;margin:auto;background:#000;border-radius:8px}
+
+    @media (max-width:899px){
+      .container{padding:0 8px}
+      .panel-launcher{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:4px;background:#fff;padding:6px 0;margin:4px 0 8px}
+      .panel-launcher .panel-toggle{min-width:0;min-height:44px;padding:5px 2px;font-size:clamp(11px,3.4vw,15px);box-shadow:none}
+      .mobile-nav-action{display:block}
+      .header{padding-bottom:32px}
+      .header .wave{height:26px;pointer-events:none}
+      .header .logo{width:min(var(--logo-size),60px);height:min(var(--logo-size),60px);flex:none}
+      #nav,#schedulePanel,#dedicationsCard,#sectionBackRow,.main-center{scroll-margin-top:68px}
+      .panel-toggle{min-width:0;flex:1;padding:11px 10px;font-size:15px}
+      .grid{display:flex;flex-direction:column}
+      .main-center{order:1;padding:10px}
+      .schedule{order:2}
+      #nav{order:3}
+      .weekly-feature{padding:10px;margin-top:4px}
+      .weekly-media-frame.portrait{max-height:none}
+      .weekly-media-frame iframe{min-height:62vh}
+      .weekly-document-placeholder{min-height:210px}
+      .weekly-actions .action-btn{flex:1;justify-content:center;text-align:center}
+      .viewer-toolbar{direction:rtl}
+      .viewer-btn{padding:8px 10px}
+      .viewer-stage{padding:6px}
+    }
+
+    .section-content{min-height:80px}
+    .section-back-row{display:flex;justify-content:flex-start;margin:2px 0 12px}
+    .section-back-row.hidden{display:none}
+    .section-back-button{border:2px solid #1c56c9;border-radius:999px;background:#1c56c9;color:#fff;padding:9px 16px;font-size:15px;font-weight:800;cursor:pointer}
+    .section-back-button:hover,.section-back-button:focus-visible{background:#0f3f9f;outline:3px solid #b9d0ff;outline-offset:2px}
+    .section-content .item{border:1px solid #eef2ff;border-radius:12px;padding:12px;margin-bottom:10px}
+    .pill{display:inline-block;background:#eef2ff;border:1px solid #d7e0ff;color:#1c56c9;border-radius:999px;padding:2px 8px;font-size:12px;margin-left:6px}
+    .item h4{margin:0 0 6px 0}
+    .item .body{color:#475467;white-space:pre-wrap}
+
+    /* לוח שבועי (ימין) */
+    .schedule h3{text-align:center;margin:4px 0 10px}
+    .sch-item{border:1px solid #eef2ff;border-radius:12px;padding:10px;margin-bottom:8px;background:var(--brand-soft)}
+    .sch-top{display:flex;justify-content:space-between;font-weight:700}
+    .sch-mid{display:flex;gap:8px;color:#233}
+    .sch-desc{color:#475467;font-size:13px;margin-top:4px}
+
+    /* שמות לתפילה ולהקדשה */
+    .dedications-card{margin:16px 0;padding:0;overflow:hidden;border:1px solid #d7e0ff;border-radius:14px;background:#fff}
+    .dedications-title{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:linear-gradient(135deg,#f6f9ff,#eef4ff)}
+    .dedications-title h3{flex:1;margin:0;color:#163f98;font-size:19px;text-align:center}
+    .dedication-header-button{min-width:0;padding:8px 13px;font-size:14px;white-space:nowrap;box-shadow:0 4px 12px rgba(28,86,201,.2)}
+    .dedications-body{padding:14px}
+    .dedications-intro{margin:0 0 14px;color:var(--muted);text-align:center}
+    .dedications-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .dedication-group{border:1px solid #e1e8f7;border-radius:14px;padding:12px;background:#fff}
+    .dedication-group h4{margin:0 0 9px;text-align:center;color:#163f98}
+    .dedication-list{margin:0;padding:0;list-style:none;text-align:center}
+    .dedication-list li{padding:7px 4px;border-bottom:1px solid #eef2ff}
+    .dedication-list li:last-child{border-bottom:0}
+    .dedication-empty{color:#7b879b;font-size:14px}
+    .dedication-actions{text-align:center;margin-top:16px}
+    .dedication-form{position:fixed;top:50%;left:50%;z-index:9000;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto;margin:0;padding:18px;border:2px solid #1c56c9;border-radius:16px;background:#f8faff;box-shadow:0 0 0 100vmax rgba(8,15,31,.72),0 18px 48px rgba(0,0,0,.35)}
+    .dedication-form.hidden{display:none}
+    .dedication-form label{display:block;font-weight:700;margin:0 0 6px}
+    .dedication-form select,.dedication-form input{width:100%;margin:0 0 12px;padding:11px;border:1px solid #b8c5dc;border-radius:10px;background:#fff;font:inherit}
+    .dedication-form-buttons{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+    .dedication-status{min-height:22px;margin-top:10px;text-align:center;font-weight:700}
+    .dedication-status.success{color:#176b36}.dedication-status.error{color:#991b1b}
+    @media (max-width:700px){.dedications-grid{grid-template-columns:1fr}}
+    .scroll-hint{position:fixed;right:14px;bottom:20px;z-index:90;min-width:132px;height:46px;padding:0 16px;border:0;border-radius:999px;background:#1c56c9;color:#fff;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 7px 20px rgba(28,86,201,.4);animation:scrollBounce 1.8s ease-in-out infinite}
+    .scroll-hint:hover,.scroll-hint:focus-visible{background:#0f3f9f;outline:3px solid #b9d0ff;outline-offset:2px}
+    .scroll-hint.hidden{display:none}
+    @keyframes scrollBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+    .inline-document{border:1px solid #d7e0ff;border-radius:14px;padding:12px;background:#f8faff}
+    .inline-document h3{margin:0 0 10px;text-align:center;color:#163f98}
+    .inline-document img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
+    .inline-document iframe{display:block;width:100%;height:78vh;min-height:560px;border:0;border-radius:10px;background:#fff}
+
+    /* שער שבת/חג */
+    .gate{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9999}
+    .gate .box{background:#fff;border-radius:16px;padding:20px;max-width:520px;margin:12px;text-align:center}
+
+    .footer{color:#94a3b8;text-align:center;font-size:12px;margin-top:12px}
+
+    /* מצבי טעינה ושגיאה */
+    .placeholder{opacity:.75}
+    .error{background:#fff3f3;border:1px solid #ffd2d2;color:#991b1b;border-radius:12px;padding:10px}
+
+    /* כפתורי פעולה עם אייקון (דרך CSS mask) */
+    .action-btn{
+      display:inline-flex; align-items:center; gap:8px;
+      border-radius:999px; border:2px solid #1c56c9; background:#fff;
+      padding:10px 14px; font-weight:700; color:#1c56c9;
+    }
+    .action-btn:hover{ background:#eef4ff; }
+    .action-btn::before{
+      content:""; display:inline-block; width:1.1em; height:1.1em;
+      background: currentColor;
+      -webkit-mask: no-repeat center / contain;
+              mask: no-repeat center / contain;
+    }
+    .action-btn.action-link::before{
+      -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23000" d="M14 3h7v7h-2V6.414l-8.293 8.293-1.414-1.414L17.586 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>');
+              mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23000" d="M14 3h7v7h-2V6.414l-8.293 8.293-1.414-1.414L17.586 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>');
+    }
+    .action-btn.action-pdf::before{
+      -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23000" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM15 9V3.5L19.5 9H15z"/></svg>');
+              mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23000" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zM15 9V3.5L19.5 9H15z"/></svg>');
+    }
+    .action-btn.action-audio::before{
+      -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23000" d="M12 3a1 1 0 0 1 1 1v10.126A4.002 4.002 0 0 1 11 18a4 4 0 1 1 3-6.874V4h2v2h-1v6.126A4.002 4.002 0 0 1 13 18a4 4 0 1 1-4-4 4.002 4.002 0 0 1 3 1.874V4a1 1 0 0 1 1-1z"/></svg>');
+              mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="%23000" d="M12 3a1 1 0 0 1 1 1v10.126A4.002 4.002 0 0 1 11 18a4 4 0 1 1 3-6.874V4h2v2h-1v6.126A4.002 4.002 0 0 1 13 18a4 4 0 1 1-4-4 4.002 4.002 0 0 1 3 1.874V4a1 1 0 0 1 1-1z"/></svg>');
+    }
+    .updated-badge{
+      display:inline-block;
+      margin:6px 0 8px;
+      padding:4px 10px;
+      border-radius:999px;
+      background:#fff4cc;
+      border:1px solid #f0d675;
+      color:#5c4300;
+      font-size:13px;
+      font-weight:700;
+      line-height:1.4;
+    }
+    .item-title-icon{
+      display:inline-block;
+      margin-left:6px;
+      font-size:1.15em;
+      vertical-align:middle;
+    }
+    .item h4{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-row">
+      <div class="bsd">בס"ד</div>
+      <div class="he-date" id="heDate">&nbsp;</div>
+    </div>
+
+    <div class="title-wrap">
+      <img id="logo" class="logo" alt="לוגו בית הכנסת">
+      <div class="titles">
+        <h1 id="appTitle">בית כנסת ציון ישראל</h1>
+        <h2 id="appSubtitle">בית כנסת לקהילת יוצאי אתיופיה</h2>
+        <div class="notice" id="appNotice">בבקשה לא להשתמש בדף זה בשבתות ובחגים</div>
+      </div>
+    </div>
+
+    <div class="wave" aria-hidden="true">
+      <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#f7f9fc" fill-opacity="1" d="M0,192L80,176C160,160,320,128,480,112C640,96,800,96,960,117.3C1120,139,1280,181,1360,202.7L1440,224L1440,320L1360,320C1280,320,1120,320,960,320C800,320,640,320,480,320C320,320,160,320,80,320L0,320Z"></path>
+      </svg>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="panel-launcher" aria-label="ניווט באתר">
+      <button class="panel-toggle mobile-nav-action" id="quickHome" type="button">בית</button>
+      <button id="navToggle" class="panel-toggle" type="button" aria-expanded="false" aria-controls="nav" data-panel="#nav" data-expanded-label="סגירת מדורים" data-collapsed-label="פתיחת מדורים">פתיחת מדורים ▼</button>
+      <button id="scheduleToggle" class="panel-toggle" type="button" aria-expanded="false" aria-controls="schedulePanel" data-panel="#schedulePanel" data-expanded-label="קיפול זמני תפילות ושיעורים" data-collapsed-label="פתיחת זמני תפילות ושיעורים">זמני תפילות ושיעורים</button>
+      <button class="panel-toggle mobile-nav-action" id="quickDedications" type="button">הקדשות</button>
+    </nav>
+    <div class="grid nav-collapsed schedule-collapsed">
+      <!-- שמאל: לחיצים -->
+      <aside class="card side-panel panel-collapsed" id="nav">
+        <div class="side-panel-body">
+          <p class="panel-fold-note">לקיפול הרשימה, לחצו שוב על „מדורים”.</p>
+          <button id="homeBtn" class="nav-btn nav-home" type="button">דף הבית</button>
+          <div id="navButtons" class="placeholder">טוען תפריט...</div>
+        </div>
+      </aside>
+
+      <!-- מרכז: פיצ'ר + תוכן -->
+      <section class="card main-center">
+        <div id="communityHome">
+          <div id="parashaCard"></div>
+          <section class="community-greetings" aria-labelledby="greetingsTitle">
+            <div class="greetings-heading">
+              <h2 id="greetingsTitle">מזל טוב בקהילה</h2>
+              <button class="action-btn" id="openGreeting" type="button" aria-haspopup="dialog">שליחת ברכה</button>
+            </div>
+            <div id="communityGreetings" aria-live="polite"></div>
+          </section>
+          <div class="greetings-divider" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="featured" id="featured"></div>
+        <section class="dedications-card" id="dedicationsCard" aria-labelledby="dedicationsTitle">
+          <div class="dedications-title">
+            <h3 id="dedicationsTitle">🙏 שמות לתפילה ולהקדשה</h3>
+            <button class="panel-toggle dedication-header-button" id="openDedicationForm" type="button" aria-expanded="false" aria-controls="dedicationForm">שליחת שם</button>
+          </div>
+          <div class="dedications-body">
+            <p class="dedications-intro">השמות המוצגים אושרו לפרסום ומוסרים אוטומטית לאחר שבעה ימים.</p>
+            <div class="dedications-grid" aria-live="polite">
+              <section class="dedication-group"><h4>לרפואה</h4><ul class="dedication-list" id="dedicationsRefuah"><li class="dedication-empty">טוען...</li></ul></section>
+              <section class="dedication-group"><h4>לעילוי נשמה</h4><ul class="dedication-list" id="dedicationsMemorial"><li class="dedication-empty">טוען...</li></ul></section>
+              <section class="dedication-group"><h4>להצלחה</h4><ul class="dedication-list" id="dedicationsSuccess"><li class="dedication-empty">טוען...</li></ul></section>
+            </div>
+            <form class="dedication-form hidden" id="dedicationForm" role="dialog" aria-modal="true" aria-labelledby="dedicationFormTitle">
+              <h3 id="dedicationFormTitle">שליחת שם לתפילה ולהקדשה</h3>
+              <label for="dedicationType">סוג ההקדשה</label>
+              <select id="dedicationType" required>
+                <option value="">נא לבחור</option><option value="refuah">הקדשה לרפואה</option><option value="memorial">הקדשה לעילוי נשמה</option><option value="success">הקדשה להצלחה</option>
+              </select>
+              <label for="dedicationName">השם להקדשה</label>
+              <input id="dedicationName" type="text" maxlength="80" autocomplete="name" required placeholder="לדוגמה: פלוני בן פלונית">
+              <div class="dedication-form-buttons"><button class="panel-toggle" id="submitDedication" type="submit">שליחה</button><button class="viewer-btn" id="cancelDedication" type="button">ביטול</button></div>
+              <div class="dedication-status" id="dedicationStatus" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </section>
+        <div class="section-back-row hidden" id="sectionBackRow"><button class="section-back-button" id="sectionBackButton" type="button">→ חזרה למסך הראשי</button></div>
+        <div class="section-content" id="sectionContent">בחרו מדור מהתפריט כדי להציג תוצאות.</div>
+      </section>
+
+      <!-- ימין: לוח שבועי -->
+      <aside class="card schedule side-panel panel-collapsed" id="schedulePanel">
+        <div class="side-panel-body">
+          <h3>לוח זמנים שבועי ועדכונים</h3>
+          <p class="panel-fold-note">לקיפול הלוח, לחצו שוב על „זמני תפילות ושיעורים”.</p>
+          <div id="scheduleList" class="placeholder">טוען לוח זמנים...</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">© <span id="year"></span> בית כנסת ציון ישראל</div>
+  </main>
+  <dialog id="greetingDialog" aria-labelledby="greetingDialogTitle">
+    <form id="greetingForm">
+      <h2 id="greetingDialogTitle">שליחת ברכה לקהילה</h2>
+      <label>סוג אירוע
+        <select name="type" required>
+          <option value="">בחירת אירוע</option>
+          <option>נישואין</option><option>בר מצווה</option><option>בת מצווה</option>
+          <option>ברית מילה</option><option>לידה</option><option>שמחה אחרת</option>
+        </select>
+      </label>
+      <label>השם שיוצג באתר <input name="name" maxlength="80" required></label>
+      <label>ברכה קצרה (רשות) <textarea name="message" maxlength="180" rows="3"></textarea></label>
+      <button class="action-btn" type="submit">שליחה לאישור</button>
+      <button class="action-btn" id="closeGreeting" type="button">סגירה</button>
+      <p id="greetingStatus" role="status"></p>
+    </form>
+  </dialog>
+
+  <button class="scroll-hint" id="scrollHint" type="button" aria-label="גלילה למטה" title="יש תוכן נוסף למטה">גלילה למטה ↓</button>
+
+  <!-- שכבת חסימה לשבת/חג -->
+  <div class="gate" id="gate">
+    <div class="box">
+      <h3>האתר מושבת כעת</h3>
+      <p>מתוך שמירת שבת וחג, האפליקציה אינה זמינה כעת.</p>
+      <p id="gateUntil"></p>
+    </div>
+  </div>
+
+  <div class="document-viewer" id="documentViewer" role="dialog" aria-modal="true" aria-label="מציג מסמך">
+    <div class="viewer-toolbar">
+      <div class="viewer-title" id="viewerTitle">מסמך</div>
+      <button class="viewer-btn" id="viewerZoomIn" type="button" aria-label="הגדלה">＋</button>
+      <button class="viewer-btn" id="viewerZoomOut" type="button" aria-label="הקטנה">−</button>
+      <button class="viewer-btn" id="viewerRotate" type="button">סיבוב</button>
+      <a class="viewer-btn" id="viewerOriginal" target="_blank" rel="noopener noreferrer">פתיחת המקור</a>
+      <button class="viewer-btn" id="viewerClose" type="button">חזרה למסך הקודם</button>
+    </div>
+    <div class="viewer-stage" id="viewerStage"></div>
+  </div>
+
+  <script>
+    function iconForItem(it){
+      it = it || {};
+
+      var type  = String(it.type  || '').toLowerCase().trim();
+      var url   = String(it.url   || '').toLowerCase().trim();
+      var title = String(it.title || '').toLowerCase().trim();
+      var text  = String(it.text  || '').toLowerCase().trim();
+
+      var all = type + ' ' + url + ' ' + title + ' ' + text;
+
+      all = all
+        .replace(/\s+/g, ' ')
+        .replace(/[״"]/g, '"')
+        .replace(/[׳']/g, "'");
+
+      if (
+        type === 'audio' ||
+        type === 'שמע' ||
+        type === 'אודיו' ||
+        type === 'קול' ||
+        type === 'הקלטה' ||
+        all.indexOf('audio') !== -1 ||
+        all.indexOf('שמע') !== -1 ||
+        all.indexOf('אודיו') !== -1 ||
+        all.indexOf('הקלטה') !== -1 ||
+        all.indexOf('מוקלט') !== -1 ||
+        all.indexOf('.mp3') !== -1 ||
+        all.indexOf('.m4a') !== -1 ||
+        all.indexOf('.wav') !== -1 ||
+        all.indexOf('.ogg') !== -1
+      ){
+        return '🎧';
+      }
+
+      if (
+        type === 'video' ||
+        type === 'וידאו' ||
+        type === 'סרטון' ||
+        type === 'סרט' ||
+        type === 'youtube' ||
+        type === 'יוטיוב' ||
+        all.indexOf('video') !== -1 ||
+        all.indexOf('וידאו') !== -1 ||
+        all.indexOf('סרטון') !== -1 ||
+        all.indexOf('סרט') !== -1 ||
+        all.indexOf('youtube') !== -1 ||
+        all.indexOf('youtu.be') !== -1 ||
+        all.indexOf('יוטיוב') !== -1 ||
+        all.indexOf('.mp4') !== -1 ||
+        all.indexOf('.mov') !== -1 ||
+        all.indexOf('.avi') !== -1 ||
+        all.indexOf('.webm') !== -1
+      ){
+        return '🎥';
+      }
+
+      if (
+        type === 'pdf' ||
+        type === 'קובץ pdf' ||
+        type === 'מסמך pdf' ||
+        all.indexOf('pdf') !== -1 ||
+        all.indexOf('.pdf') !== -1
+      ){
+        return '📄';
+      }
+
+      if (
+        type === 'text' ||
+        type === 'טקסט' ||
+        type === 'מלל' ||
+        type === 'הודעה' ||
+        type === 'מאמר' ||
+        (
+          !it.url &&
+          (it.text || type === '' || all.indexOf('טקסט') !== -1)
+        )
+      ){
+        return '📝';
+      }
+
+      if (
+        type === 'link' ||
+        type === 'url' ||
+        type === 'קישור' ||
+        type === 'לינק' ||
+        all.indexOf('http://') !== -1 ||
+        all.indexOf('https://') !== -1
+      ){
+        return '🔗';
+      }
+
+      return '📌';
+    }
+
+    function openSectionFromUrl(existingSections){
+      try{
+        var params = new URLSearchParams(window.location.search);
+        var sectionName = params.get('section');
+        if (!sectionName) return;
+
+        sectionName = decodeURIComponent(sectionName).trim();
+        if (!sectionName) return;
+
+        if (Array.isArray(existingSections) && existingSections.length){
+          var exists = existingSections.some(function(s){
+            return String(s || '').trim() === sectionName;
+          });
+          if (!exists) return;
+        }
+
+        setTimeout(function(){
+          var buttons = document.querySelectorAll('#navButtons button, #navButtons .nav-btn');
+          for (var i = 0; i < buttons.length; i++){
+            var txt = String(buttons[i].textContent || '').trim();
+            if (txt === sectionName){
+              buttons[i].click();
+              return;
+            }
+          }
+
+          if (typeof loadSection === 'function'){
+            loadSection(sectionName);
+          }
+        }, 80);
+
+      }catch(e){
+        console.warn('openSectionFromUrl failed:', e);
+      }
+    }
+
+    (function(){
+      /* ===== Utils ===== */
+      function el(s){ return document.querySelector(s); }
+      function els(s){ return document.querySelectorAll(s); }
+      function escapeHtml(str){ str=String(str||''); return str.replace(/[&<>"']/g,function(s){return({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[s]);}); }
+      function showError(whereSel, msg){ var box=el(whereSel); if(!box) return; box.innerHTML='<div class="error">'+escapeHtml(msg)+'</div>'; }
+      function parseSize(v, fallbackPx){ if(v===undefined||v===null||v==='') return fallbackPx; var s=String(v).trim(); return (/^\d+$/.test(s)? s+'px' : s); }
+
+      /* ===== URL & Drive helpers (client) ===== */
+      function extractDriveId(u){
+        u = String(u||'').trim();
+        if(!u) return '';
+        var m = u.match(/drive\.google\.com\/file\/d\/([^/]+)/); if(m) return m[1];
+        var m2 = u.match(/[?&]id=([^&]+)/); if(m2) return m2[1];
+        var m3 = u.match(/https?:\/\/drive\.google\.com\/open\?[^#?]*id=([^&]+)/); if(m3) return m3[1];
+        return '';
+      }
+      function driveCandidates(u){
+        var id = extractDriveId(u);
+        if(!id) return [u];
+        return [
+          'https://drive.google.com/uc?export=view&id='+id,
+          'https://drive.google.com/thumbnail?id='+id+'&sz=w800',
+          'https://drive.google.com/uc?export=download&id='+id
+        ];
+      }
+      function rewriteDriveLink(u){
+        u = String(u || '');
+        var id = extractDriveId(u);
+        return id ? ('https://drive.google.com/uc?export=download&id=' + id) : u;
+      }
+      function buildDriveAudio(u){
+        var s = String(u||'').trim();
+        var m = s.match(/drive\.google\.com\/file\/d\/([^/]+)/) || s.match(/[?&]id=([^&]+)/);
+        var id = m ? m[1] : '';
+        return {
+          stream: id ? ('https://drive.google.com/uc?export=download&id=' + id) : s,
+          preview: id ? ('https://drive.google.com/file/d/' + id + '/preview') : s
+        };
+      }
+      function normalizeUrl(u){
+        var s = String(u || '').trim();
+        if (!s) return '';
+        if (/drive\.google\.com\/drive\/u\/\d+\/search/i.test(s)){
+          try{
+            var driveSearch=new URL(/^https?:\/\//i.test(s)?s:'https://'+s);
+            var query=decodeURIComponent(driveSearch.searchParams.get('q')||'');
+            if (query.indexOf('הפרשת חלה')!==-1){
+              return 'https://drive.google.com/file/d/10SwI2_olCrV9SARkzv9VjoMBbweESLRQ/view';
+            }
+          }catch(e){}
+        }
+        if (/^https?:\/\//i.test(s)) return s;
+        if (/^\/\//.test(s)) return 'https:' + s;
+        if (/^(data:|mailto:|tel:)/i.test(s)) return s;
+        return 'https://' + s;
+      }
+      function isFetchableUrl(u){ return /^(https?:|data:)/i.test(String(u || '')); }
+      function isWebAppUrl(u){
+        return /script\.google\.com\/macros\/(u\/\d+\/)?s\/[A-Za-z0-9_-]+\/exec/i.test(String(u || ''));
+      }
+      function setImgWithFallback(imgEl, url){
+        if (!url){ imgEl.removeAttribute('src'); return; }
+        var tries = driveCandidates(url), i = 0;
+        function tryNext(){
+          if(i >= tries.length){
+            var id = extractDriveId(url);
+            if (id){
+              callServerApi('getImageDataUrl', { id: id })
+                .then(function(src){ if (src) imgEl.src = src; })
+                .catch(function(){});
+            }
+            return;
+          }
+          imgEl.src = tries[i++];
+        }
+        imgEl.onerror = tryNext;
+        tryNext();
+      }
+
+      /* ===== Hard guard: אל תתן ל-src/href ריקים לירות ל-…/exec ===== */
+      (function guardExec404(){
+        var page = new URL(location.href); page.hash=''; page.search='';
+        function isBad(u){
+          if (!u || /^\s*$/.test(u)) return true;
+          try{
+            var r = new URL(u, page.href); r.hash=''; r.search='';
+            return r.href === page.href;
+          }catch(e){ return true; }
+        }
+        function fix(el){
+          ['src','srcset'].forEach(function(attr){
+            if (!el.getAttribute) return;
+            var v = el.getAttribute(attr);
+            if (v && isBad(v)) el.removeAttribute(attr);
+          });
+        }
+        function scan(root){ root.querySelectorAll('img,source,video,audio,iframe').forEach(fix); }
+        var mo = new MutationObserver(function(muts){
+          muts.forEach(function(m){
+            if (m.type==='attributes') fix(m.target);
+            if (m.addedNodes) m.addedNodes.forEach(function(n){ if (n.nodeType===1) scan(n); });
+          });
+        });
+        mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src','srcset']});
+        scan(document);
+      })();
+
+      /* ===== Badges ===== */
+      function pillForType(t){
+        var map = { text:'טקסט', audio:'אודיו', pdf:'PDF', link:'קישור' };
+        var span = document.createElement('span'); span.className='pill'; span.textContent = map[t] || t; return span;
+      }
+
+      /* ===== Renderers ===== */
+      function renderHeader(data){
+        var cfg = data.config || {};
+        el('#appTitle').textContent    = cfg.Title    || 'בית כנסת ציון ישראל';
+        el('#appSubtitle').textContent = cfg.Subtitle || 'בית כנסת לקהילת יוצאי אתיופיה';
+        el('#appNotice').textContent   = cfg.Notice   || 'בבקשה לא להשתמש בדף זה בשבתות ובחגים';
+        el('#heDate').textContent      = data.hebrewDate || '';
+        el('#year').textContent        = new Date().getFullYear();
+
+        var root = document.documentElement;
+        var cs   = getComputedStyle(root);
+        root.style.setProperty('--logo-size',     parseSize(cfg.LogoSize,     cs.getPropertyValue('--logo-size')     || '84px'));
+        root.style.setProperty('--title-size',    parseSize(cfg.TitleSize,    cs.getPropertyValue('--title-size')    || '32px'));
+        root.style.setProperty('--subtitle-size', parseSize(cfg.SubtitleSize, cs.getPropertyValue('--subtitle-size') || '18px'));
+        root.style.setProperty('--notice-size',   parseSize(cfg.NoticeSize,   cs.getPropertyValue('--notice-size')   || '14px'));
+
+        var logo = el('#logo');
+        if (cfg.LogoURL){
+          setImgWithFallback(logo, cfg.LogoURL);
+          logo.alt = 'לוגו בית הכנסת';
+          logo.loading  = 'eager';
+          logo.decoding = 'async';
+          try{
+            var link = document.createElement('link');
+            link.rel = 'preload';
+            link.as  = 'image';
+            link.href= cfg.LogoURL;
+            document.head.appendChild(link);
+          }catch(e){}
+        }
+      }
+
+      var viewerState = { scale:1, rotation:0, image:null };
+      var viewerHistoryActive = false;
+
+      function activateViewerHistory(){
+        if(viewerHistoryActive) return;
+        try{ history.pushState({contentViewer:true},'',location.href); viewerHistoryActive=true; }catch(e){}
+      }
+
+      function documentOrientation(value){
+        var v = String(value || 'auto').toLowerCase().trim();
+        return (v === 'portrait' || v === 'לאורך') ? 'portrait' :
+               (v === 'landscape' || v === 'לרוחב') ? 'landscape' : 'auto';
+      }
+
+      function pdfPreviewUrl(url){
+        var id = extractDriveId(url);
+        return id ? ('https://drive.google.com/file/d/' + id + '/preview') : url;
+      }
+
+      function updateViewerTransform(){
+        if (!viewerState.image) return;
+        viewerState.image.style.transform = 'scale(' + viewerState.scale + ') rotate(' + viewerState.rotation + 'deg)';
+        viewerState.image.style.marginBottom = viewerState.scale > 1 ? ((viewerState.scale - 1) * 70) + 'vh' : '0';
+      }
+
+      function openDocumentViewer(opts){
+        opts = opts || {};
+        var viewer = el('#documentViewer'), stage = el('#viewerStage');
+        var url = normalizeUrl(opts.url || '');
+        if (!viewer || !stage || !url) return;
+        stage.innerHTML = '';
+        viewerState = { scale:1, rotation:0, image:null };
+        el('#viewerTitle').textContent = opts.title || 'מסמך';
+        el('#viewerOriginal').href = url;
+
+        var isPdf = opts.type === 'pdf' || /\.pdf($|[?#])/i.test(url) || /drive\.google\.com\/file\/d\//i.test(url) && opts.type !== 'image';
+        el('#viewerZoomIn').style.display = isPdf ? 'none' : '';
+        el('#viewerZoomOut').style.display = isPdf ? 'none' : '';
+        el('#viewerRotate').style.display = isPdf ? 'none' : '';
+        if (isPdf){
+          var frame = document.createElement('iframe');
+          frame.src = pdfPreviewUrl(url);
+          frame.title = opts.title || 'מסמך PDF';
+          frame.allowFullscreen = true;
+          frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-downloads');
+          stage.appendChild(frame);
+        } else {
+          var img = document.createElement('img');
+          img.alt = opts.title || 'מסמך';
+          setImgWithFallback(img, url);
+          viewerState.image = img;
+          stage.appendChild(img);
+        }
+        viewer.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        activateViewerHistory();
+        el('#viewerClose').focus();
+      }
+
+      function openContentViewer(opts){
+        opts=opts||{};
+        var viewer=el('#documentViewer'), stage=el('#viewerStage'), url=normalizeUrl(opts.url||'');
+        if(!viewer||!stage||!url) return;
+        var originalUrl=url, driveId=extractDriveId(url);
+        if(driveId) url='https://drive.google.com/file/d/'+driveId+'/preview';
+        stage.innerHTML=''; viewerState={scale:1,rotation:0,image:null};
+        el('#viewerTitle').textContent=opts.title||'תוכן'; el('#viewerOriginal').href=originalUrl;
+        el('#viewerZoomIn').style.display='none'; el('#viewerZoomOut').style.display='none'; el('#viewerRotate').style.display='none';
+        var yt=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+        if(yt){
+          var frame=document.createElement('iframe'); frame.src='https://www.youtube-nocookie.com/embed/'+yt[1]+'?autoplay=1'; frame.title=opts.title||'סרטון'; frame.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture'; frame.allowFullscreen=true; stage.appendChild(frame);
+        }else if(/\.(mp4|webm|mov)($|[?#])/i.test(url)){
+          var video=document.createElement('video'); video.src=url; video.controls=true; video.autoplay=true; video.playsInline=true; stage.appendChild(video);
+        }else{
+          var contentFrame=document.createElement('iframe'); contentFrame.src=url; contentFrame.title=opts.title||'תוכן'; contentFrame.allow='autoplay; fullscreen'; contentFrame.allowFullscreen=true; stage.appendChild(contentFrame);
+        }
+        viewer.classList.add('open'); document.body.style.overflow='hidden'; activateViewerHistory(); el('#viewerClose').focus();
+      }
+
+      function closeDocumentViewer(fromHistory){
+        var viewer = el('#documentViewer'), stage = el('#viewerStage');
+        if (viewer) viewer.classList.remove('open');
+        if (stage) stage.innerHTML = '';
+        document.body.style.overflow = '';
+        var shouldGoBack=viewerHistoryActive && !fromHistory;
+        viewerHistoryActive=false;
+        if(shouldGoBack){ try{ history.back(); }catch(e){} }
+      }
+
+      function setupDocumentViewer(){
+        el('#viewerClose').addEventListener('click', function(){closeDocumentViewer(false);});
+        el('#viewerZoomIn').addEventListener('click', function(){ viewerState.scale=Math.min(4,viewerState.scale+.35); updateViewerTransform(); });
+        el('#viewerZoomOut').addEventListener('click', function(){ viewerState.scale=Math.max(.5,viewerState.scale-.35); updateViewerTransform(); });
+        el('#viewerRotate').addEventListener('click', function(){ viewerState.rotation=(viewerState.rotation+90)%360; updateViewerTransform(); });
+        el('#documentViewer').addEventListener('click', function(e){ if(e.target === this) closeDocumentViewer(false); });
+        document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeDocumentViewer(false); });
+        window.addEventListener('popstate',function(){ if(el('#documentViewer').classList.contains('open')) closeDocumentViewer(true); });
+      }
+
+      function openDocumentInline(opts){
+        opts=opts||{};
+        var url=normalizeUrl(opts.url||''), type=String(opts.type||'').toLowerCase();
+        var cont=el('#sectionContent');
+        if(!url || !cont) return;
+        els('.nav-btn').forEach(function(x){x.classList.remove('active');});
+        toggleFeatured(false);
+        cont.innerHTML='';
+        var wrap=document.createElement('section'); wrap.className='inline-document';
+        var title=document.createElement('h3'); title.textContent=opts.title||'דף פרשת השבוע'; wrap.appendChild(title);
+        var fullScreen = document.createElement('button');
+        fullScreen.type = 'button';
+        fullScreen.className = 'action-btn';
+        fullScreen.textContent = 'הצגה במסך מלא';
+        fullScreen.addEventListener('click', function(){
+          openDocumentViewer({url:url, type:type, title:title.textContent});
+        });
+        wrap.appendChild(fullScreen);
+        if(type==='image' || /\.(png|jpe?g|gif|webp)($|[?#])/i.test(url)){
+          var img=document.createElement('img'); img.alt=opts.title||'דף פרשת השבוע'; setImgWithFallback(img,url); wrap.appendChild(img);
+        }else{
+          var frame=document.createElement('iframe'); frame.src=pdfPreviewUrl(url); frame.title=opts.title||'דף פרשת השבוע'; frame.loading='eager'; frame.allowFullscreen=true; wrap.appendChild(frame);
+        }
+        cont.appendChild(wrap);
+        cont.scrollIntoView({behavior:'smooth',block:'start'});
+      }
+
+      function setupScrollHint(){
+        var button=el('#scrollHint'); if(!button) return;
+        function sync(){
+          var canScroll=document.documentElement.scrollHeight>window.innerHeight+10;
+          var nearBottom=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-60;
+          button.classList.toggle('hidden',!canScroll||nearBottom);
+        }
+        button.addEventListener('click',function(){window.scrollBy({top:Math.max(320,window.innerHeight*.72),behavior:'smooth'});});
+        window.addEventListener('scroll',sync,{passive:true}); window.addEventListener('resize',sync); window.addEventListener('load',sync); setTimeout(sync,300);
+        if(window.MutationObserver) new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});
+        window.setInterval(sync,1500);
+      }
+
+      function setupMobilePanels(){
+        var grid = el('.grid');
+        function syncGrid(){
+          if (!grid) return;
+          var nav = el('#nav');
+          var schedule = el('.schedule.side-panel');
+          grid.classList.toggle('nav-collapsed', !!(nav && nav.classList.contains('panel-collapsed')));
+          grid.classList.toggle('schedule-collapsed', !!(schedule && schedule.classList.contains('panel-collapsed')));
+        }
+        els('.panel-launcher [data-panel]').forEach(function(button){
+          var panel = el(button.dataset.panel);
+          if (!panel) return;
+          function syncButton(){
+            var collapsed = panel.classList.contains('panel-collapsed');
+            button.setAttribute('aria-expanded', String(!collapsed));
+            button.setAttribute('aria-label', collapsed ? button.dataset.collapsedLabel : button.dataset.expandedLabel);
+            button.textContent = panel.id === 'nav' ? 'מדורים' : 'זמני תפילות ושיעורים';
+          }
+          syncButton();
+          button.addEventListener('click', function(){
+            panel.classList.toggle('panel-collapsed');
+            syncButton();
+            syncGrid();
+            if (window.innerWidth < 900 && !panel.classList.contains('panel-collapsed')){
+              panel.scrollIntoView({block:'start'});
+            }
+          });
+        });
+        el('#quickHome').addEventListener('click', function(){ goHome(); });
+        el('#quickDedications').addEventListener('click', function(){
+          goHome(false);
+          el('#dedicationsCard').scrollIntoView({block:'start'});
+        });
+        syncGrid();
+      }
+
+      function appendVideoReturnNote(container){
+        var note = document.createElement('p');
+        note.className = 'video-return-note';
+        note.textContent = 'דף בית הכנסת יישאר פתוח. לסיום הסרטון חזרו ללשונית הקודמת.';
+        container.appendChild(note);
+      }
+
+      function sameAssetUrl(a,b){
+        a=String(a||'').trim(); b=String(b||'').trim();
+        if(!a || !b) return false;
+        var aid=extractDriveId(a), bid=extractDriveId(b);
+        if(aid && bid) return aid===bid;
+        return normalizeUrl(a).replace(/[?#].*$/,'') === normalizeUrl(b).replace(/[?#].*$/,'');
+      }
+
+      function sanitizeFeaturedPayload(featured){
+        var clean = {};
+        Object.keys(featured || {}).forEach(function(key){
+          var value = featured[key];
+          if (typeof value === 'string'){
+            var check = value.trim().replace(/^\uFEFF/, '').replace(/^[\s*_#>`~\-]+/, '');
+            clean[key] = /^הסבר\s*[:：]/.test(check) ? '' : value;
+          } else {
+            clean[key] = value;
+          }
+        });
+        return clean;
+      }
+
+      function renderFeatured(f){
+        var box = el('#featured');
+        var parasha = el('#parashaCard');
+        parasha.replaceChildren();
+        box.innerHTML = '';
+        if (!f) return;
+        f = sanitizeFeaturedPayload(f);
+
+        var frag = document.createDocumentFragment();
+
+        var centralType = String(f.documentType || '').toLowerCase();
+        var centralDocUrl = normalizeUrl(f.documentURL || '');
+        if (!centralDocUrl && f.linkURL &&
+            (centralType === 'pdf' || /\.pdf($|[?#])/i.test(f.linkURL) || /pdf|מסמך|דף/i.test(String(f.linkText || '')))){
+          centralDocUrl = normalizeUrl(f.linkURL);
+        }
+        var centralPreviewUrl = f.documentPreviewURL || f.imageURL || '';
+        var centralOpenUrl = centralDocUrl || centralPreviewUrl;
+        var centralOpenType = centralDocUrl ? 'pdf' : 'image';
+
+        if (centralOpenUrl){
+          var central = document.createElement('section');
+          central.className = 'central-document';
+          var centralLabel = document.createElement('h2');
+          centralLabel.className = 'central-document-label';
+          centralLabel.textContent = f.documentTitle || 'דף פרשת השבוע';
+          central.appendChild(centralLabel);
+
+          var previewWindow = document.createElement('div');
+          previewWindow.className = 'central-preview-window';
+          if (centralPreviewUrl){
+            var centralImage = document.createElement('img');
+            centralImage.loading='eager'; centralImage.decoding='async';
+            centralImage.className='central-preview';
+            centralImage.alt='תצוגה מקדימה של דף פרשת השבוע';
+            setImgWithFallback(centralImage,centralPreviewUrl);
+            previewWindow.appendChild(centralImage);
+          } else {
+            var preview = document.createElement('iframe');
+            preview.className = 'central-preview-pdf';
+            preview.src = pdfPreviewUrl(centralDocUrl);
+            preview.title = 'תצוגה מקדימה של דף פרשת השבוע';
+            preview.tabIndex = -1;
+            preview.setAttribute('inert', '');
+            previewWindow.appendChild(preview);
+          }
+          central.appendChild(previewWindow);
+
+          if (f.documentText){
+            var centralText = document.createElement('p');
+            centralText.className = 'f-text';
+            centralText.textContent = f.documentText;
+            central.appendChild(centralText);
+          }
+
+          var centralActions=document.createElement('div'); centralActions.className='weekly-actions';
+          var centralOriginal=document.createElement('button'); centralOriginal.type='button'; centralOriginal.className='action-btn action-link';
+          centralOriginal.textContent='לקריאת דף הפרשה';
+          centralOriginal.addEventListener('click',function(){ openDocumentInline({url:centralOpenUrl,type:centralOpenType,title:f.documentTitle||f.title||'דף פרשת השבוע'}); });
+          centralActions.appendChild(centralOriginal); central.appendChild(centralActions);
+          parasha.appendChild(central);
+        }
+
+        if (f.weeklyTitle || f.weeklyText || f.weeklyURL){
+          var weekly = document.createElement('section');
+          weekly.className = 'weekly-feature';
+          var wh = document.createElement('h3');
+          wh.textContent = 'סיפור עם מסר';
+          weekly.appendChild(wh);
+          var mediaUrl = normalizeUrl(f.weeklyURL || '');
+          if (sameAssetUrl(mediaUrl, centralDocUrl)) mediaUrl = '';
+          var storyText = f.weeklyText || 'לצפייה בסיפור השבועי, לחצו על הכפתור המצורף.';
+          var wp=document.createElement('p'); wp.textContent=storyText; weekly.appendChild(wp);
+          var yt = mediaUrl.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+          if (yt){
+            var videoFrame = document.createElement('div');
+            videoFrame.className = 'weekly-media-frame landscape';
+            var frame = document.createElement('iframe');
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + yt[1];
+            frame.title = f.weeklyTitle || 'סרטון שבועי';
+            frame.loading = 'lazy';
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+            frame.allowFullscreen = true;
+            videoFrame.appendChild(frame); weekly.appendChild(videoFrame);
+            var youtubeOpen=document.createElement('a'); youtubeOpen.className='action-btn action-link'; youtubeOpen.href=mediaUrl; youtubeOpen.target='_blank'; youtubeOpen.rel='noopener noreferrer'; youtubeOpen.textContent='פתיחת הסרטון בחלון חדש'; weekly.appendChild(youtubeOpen);
+            appendVideoReturnNote(weekly);
+          } else if (/\.(png|jpe?g|gif|webp)($|[?#])/i.test(mediaUrl)){
+            var mediaFrame = document.createElement('div'); mediaFrame.className = 'weekly-story-media';
+            var wi = document.createElement('img');
+            wi.loading='lazy'; wi.alt='תמונה – סיפור עם מסר';
+            setImgWithFallback(wi, mediaUrl); mediaFrame.appendChild(wi);
+            weekly.appendChild(mediaFrame);
+          }
+          if (mediaUrl && !yt){
+            var wa=document.createElement('button'); wa.type='button'; wa.className='action-btn action-link';
+            wa.textContent='פתיחת סיפור עם מסר'; wa.addEventListener('click',function(){openContentViewer({url:mediaUrl,title:'סיפור עם מסר'});}); weekly.appendChild(wa);
+          }
+          frag.appendChild(weekly);
+        }
+
+        if (f.infoText || f.infoURL){
+          var info=document.createElement('section'); info.className='weekly-info';
+          var infoTitle=document.createElement('h3'); infoTitle.textContent='מידע שבועי נוסף'; info.appendChild(infoTitle);
+          if (f.infoText){ var infoText=document.createElement('p'); infoText.textContent=f.infoText; info.appendChild(infoText); }
+          if (f.infoURL){
+            var infoUrl=normalizeUrl(f.infoURL), infoLink=document.createElement('button'); infoLink.type='button'; infoLink.className='action-btn action-link';
+            infoLink.textContent='פתיחת המידע השבועי'; infoLink.addEventListener('click',function(){openContentViewer({url:infoUrl,title:'מידע שבועי נוסף'});}); info.appendChild(infoLink);
+          }
+          frag.appendChild(info);
+        }
+
+        box.appendChild(frag);
+      }
+
+      function renderSchedule(list){
+        var wrap = el('#scheduleList'); wrap.innerHTML = '';
+        (list || []).forEach(function(it){
+          var d = document.createElement('div'); d.className='sch-item';
+          d.innerHTML =
+            '<div class="sch-top"><div>'+escapeHtml(it.day||'')+'</div><div>'+escapeHtml(it.time||'')+'</div></div>'+
+            '<div class="sch-mid"><div><strong>'+escapeHtml(it.title||'')+'</strong></div><div>'+escapeHtml(it.location||'')+'</div></div>'+
+            (it.description? '<div class="sch-desc">'+escapeHtml(it.description)+'</div>' : '');
+          wrap.appendChild(d);
+        });
+        if (!list || !list.length){ wrap.innerHTML = '<div class="placeholder">אין עדכונים בלוח השבועי</div>'; }
+      }
+
+      function renderDedications(data){
+        data = data || {};
+        var targets = {refuah:'#dedicationsRefuah', memorial:'#dedicationsMemorial', success:'#dedicationsSuccess'};
+        Object.keys(targets).forEach(function(type){
+          var list = el(targets[type]);
+          if (!list) return;
+          list.innerHTML = '';
+          var names = Array.isArray(data[type]) ? data[type] : [];
+          names.forEach(function(item){
+            var li = document.createElement('li');
+            li.textContent = item && item.name ? item.name : '';
+            if (li.textContent) list.appendChild(li);
+          });
+          if (!list.children.length){
+            var empty = document.createElement('li');
+            empty.className = 'dedication-empty'; empty.textContent = 'אין שמות להצגה כעת';
+            list.appendChild(empty);
+          }
+        });
+      }
+
+      function loadDedications(){
+        callServerApi('getDedications')
+          .then(renderDedications)
+          .catch(function(err){
+            console.error('getDedications failed:', err);
+            renderDedications({});
+          });
+      }
+
+      function setupDedications(){
+        var openButton=el('#openDedicationForm'), form=el('#dedicationForm');
+        var cancel=el('#cancelDedication'), status=el('#dedicationStatus');
+        if (!openButton || !form) return;
+        function setOpen(open){
+          form.classList.toggle('hidden', !open);
+          openButton.setAttribute('aria-expanded', String(open));
+          openButton.textContent = open ? 'סגירת טופס' : 'שליחת שם';
+          document.body.style.overflow = open ? 'hidden' : '';
+          if (open) el('#dedicationType').focus();
+        }
+        openButton.addEventListener('click', function(){ setOpen(form.classList.contains('hidden')); });
+        cancel.addEventListener('click', function(){ form.reset(); status.textContent=''; status.className='dedication-status'; setOpen(false); });
+        form.addEventListener('submit', function(event){
+          event.preventDefault();
+          var type=el('#dedicationType').value, name=el('#dedicationName').value.trim();
+          if (!type || name.length < 2){ status.textContent='יש לבחור סוג ולהזין שם תקין.'; status.className='dedication-status error'; return; }
+          var submit=el('#submitDedication'); submit.disabled=true; status.textContent='שולח...'; status.className='dedication-status';
+          callServerApi('submitDedication', { data: { type: type, name: name } })
+            .then(function(result){
+              status.textContent=(result && result.message) || 'השם נשלח בהצלחה.'; status.className='dedication-status success';
+              form.reset(); submit.disabled=false;
+            })
+            .catch(function(err){
+              status.textContent=(err && err.message) ? err.message : 'השליחה נכשלה. נסו שוב.'; status.className='dedication-status error'; submit.disabled=false;
+            });
+        });
+        loadDedications();
+        window.setInterval(loadDedications, 60*60*1000);
+      }
+
+      function toggleFeatured(show){
+        el('#communityHome').hidden = !show;
+        var box=el('#featured'), dedications=el('#dedicationsCard'), back=el('#sectionBackRow');
+        if(box) box.classList.toggle('hidden',!show);
+        if(dedications) dedications.style.display=show?'':'none';
+        if(back) back.classList.toggle('hidden',show);
+      }
+
+      function setupSectionBack(){
+        var button=el('#sectionBackButton');
+        if(button) button.addEventListener('click',goHome);
+      }
+
+      function goHome(scroll){
+        els('.nav-btn').forEach(function(x){ x.classList.remove('active'); });
+        toggleFeatured(true);
+        el('#sectionContent').textContent = 'בחרו מדור מהתפריט כדי להציג תוצאות.';
+        if (scroll !== false && window.innerWidth < 900){ document.querySelector('.container').scrollIntoView({behavior:'smooth', block:'start'}); }
+      }
+
+      function buildNav(sections){
+        var nav = el('#navButtons'); nav.innerHTML = '';
+        el('#homeBtn').addEventListener('click', goHome);
+        if (!sections || !sections.length){ nav.classList.add('placeholder'); nav.textContent='לא נמצאו סקשנים להצגה'; return; }
+        nav.classList.remove('placeholder');
+        sections.forEach(function(name){
+          var b = document.createElement('button'); b.className='nav-btn'; b.type='button'; b.textContent=name;
+          b.addEventListener('click', function(){
+            if (b.classList.contains('active')) { goHome(); return; }
+            els('.nav-btn').forEach(function(x){ x.classList.remove('active'); });
+            b.classList.add('active'); toggleFeatured(false); loadSection(name);
+            callServerApi('recordAnalytics', { event: 'section_open', label: name })
+              .catch(function(err){ console.warn('section analytics failed:',err); });
+            if (window.innerWidth < 900){ document.querySelector('.container').scrollIntoView({behavior:'smooth', block:'start'}); }
+          });
+          nav.appendChild(b);
+        });
+        goHome();
+      }
+
+      function renderUrlSmart(body, type, url){
+        var raw = String(url || '').trim();
+        if (!raw){
+          var note = document.createElement('div');
+          note.textContent = '(אין קישור)';
+          note.style.color = '#667085';
+          body.appendChild(note);
+          return;
+        }
+
+        var u = /^https?:|^data:|^mailto:|^tel:/i.test(raw) ? raw :
+                /^\/\//.test(raw) ? ('https:' + raw) : ('https://' + raw);
+        u = normalizeUrl(u);
+
+        if (/drive\.google\.com\/drive\/u\/\d+\/search/i.test(u)){
+          var driveSearchError=document.createElement('div');
+          driveSearchError.className='error';
+          driveSearchError.textContent='זהו קישור לחיפוש ב-Google Drive ולא קישור לקובץ. יש להדביק קישור שיתוף ישיר של הסרטון.';
+          body.appendChild(driveSearchError); return;
+        }
+
+        if (/script\.google\.com\/macros\/(u\/\d+\/)?s\/[A-Za-z0-9_-]+\/exec/i.test(u)){
+          var bad = document.createElement('div');
+          bad.textContent = 'קישור לא תקין: ' + raw;
+          bad.style.color = '#b42318';
+          body.appendChild(bad);
+          return;
+        }
+
+        var t = (type || '').toLowerCase();
+
+        if (t === 'video' || t === 'וידאו' || t === 'סרטון' || /youtube\.com|youtu\.be|\.(mp4|webm|mov)($|[?#])/i.test(u)){
+          var wrapVideo=document.createElement('div'), videoButton=document.createElement('a');
+          videoButton.href=u; videoButton.target='_blank'; videoButton.rel='noopener noreferrer'; videoButton.className='action-btn action-link'; videoButton.textContent='פתיחת סרטון בחלון חדש';
+          wrapVideo.appendChild(videoButton);
+          appendVideoReturnNote(wrapVideo);
+          body.appendChild(wrapVideo); return;
+        }
+
+        if (t === 'pdf' || /\.pdf($|[?#])/i.test(u)){
+          var wrapPdf = document.createElement('div');
+          var aPdf = document.createElement('button');
+          aPdf.type = 'button'; aPdf.className = 'action-btn action-pdf action-link';
+          aPdf.textContent = 'פתיחת PDF';
+          aPdf.addEventListener('click',function(){ openDocumentViewer({url:u,type:'pdf',title:'מסמך PDF'}); });
+          wrapPdf.appendChild(aPdf);
+          body.appendChild(wrapPdf);
+          return;
+        }
+
+        if (t === 'audio' || /\.(mp3|m4a|aac|ogg|oga|opus|wav)($|[?#])/i.test(u)){
+          var drv = buildDriveAudio(u);
+
+          var lbl = document.createElement('div');
+          lbl.textContent = 'האזנה';
+          lbl.style.marginBottom = '6px';
+          body.appendChild(lbl);
+
+          var player = document.createElement('audio');
+          player.controls = true;
+          player.preload = 'metadata';
+          player.controlsList = 'nodownload';
+          player.src = drv.stream;
+          body.appendChild(player);
+
+          var tip = document.createElement('div');
+          tip.textContent = 'אם לא מתנגן, לחצו "פתיחה" לצפייה בתוך דרייב.';
+          tip.style.fontSize = '12px';
+          tip.style.color = '#667085';
+          tip.style.marginTop = '4px';
+          body.appendChild(tip);
+
+          var openWrap = document.createElement('div');
+          openWrap.style.marginTop = '6px';
+          var aOpen = document.createElement('button');
+          aOpen.type = 'button';
+          aOpen.className = 'action-btn action-link';
+          aOpen.textContent = 'פתיחה (תצוגה)';
+          aOpen.addEventListener('click',function(){ openContentViewer({url:drv.preview,title:'תצוגת שמע'}); });
+          openWrap.appendChild(aOpen);
+          body.appendChild(openWrap);
+          return;
+        }
+
+        var wrap = document.createElement('div');
+        var a = document.createElement('button');
+        a.type = 'button';
+        a.className = 'action-btn action-link';
+        a.textContent = 'פתיחה';
+        a.addEventListener('click',function(){ openContentViewer({url:u,title:'תוכן'}); });
+        wrap.appendChild(a);
+        body.appendChild(wrap);
+      }
+
+      var _sectionCache = Object.create(null);
+
+      function _readSectionCache(name, maxAgeMs){
+        var c = _sectionCache[name];
+        if (!c) return null;
+        if (Date.now() - c.ts > (maxAgeMs||5*60*1000)) return null;
+        return c.items;
+      }
+      function _writeSectionCache(name, items){
+        _sectionCache[name] = { ts: Date.now(), items: items || [] };
+      }
+
+      function loadSection(name){
+        var cached = _readSectionCache(name, 5*60*1000);
+        if (cached){
+          renderSectionItems(cached);
+          return;
+        }
+
+        el('#sectionContent').innerHTML = '<div class="item">טוען…</div>';
+        callServerApi('getSectionPayload', { name: name })
+          .then(function(payload){
+            var items = (payload && payload.items) ? payload.items : [];
+            _writeSectionCache(name, items);
+            renderSectionItems(items);
+          })
+          .catch(function(err){
+            console.error('getSectionPayload failed:', err);
+            showError('#sectionContent', 'שגיאה בטעינת תוכן: ' + (err && err.message ? err.message : err));
+          });
+      }
+
+      function renderSectionItems(items){
+        var cont = el('#sectionContent');
+        cont.innerHTML = '';
+
+        if (!items.length){
+          goHome();
+          return;
+        }
+
+        items.forEach(function(it){
+          var card = document.createElement('div');
+          card.className = 'item';
+
+          var h4 = document.createElement('h4');
+
+          var icon = document.createElement('span');
+          icon.className = 'item-title-icon';
+          icon.textContent = iconForItem(it);
+          h4.appendChild(icon);
+
+          var titleText = document.createElement('span');
+          titleText.textContent = it.title || '';
+          h4.appendChild(titleText);
+
+          card.appendChild(h4);
+
+          if (it.updatedAt){
+            var badge = document.createElement('div');
+            badge.className = 'updated-badge';
+            badge.textContent = 'עודכן לאחרונה: ' + it.updatedAt;
+            card.appendChild(badge);
+          }
+
+          card.appendChild(pillForType(it.type));
+
+          var body = document.createElement('div');
+          body.className = 'body';
+
+          if (it.text && (it.type === 'text' || !it.url)){
+            body.textContent = it.text || '';
+          } else if (it.text){
+            var d = document.createElement('div');
+            d.style.marginBottom = '6px';
+            d.textContent = it.text;
+            body.appendChild(d);
+          }
+
+          if (it.url){
+            renderUrlSmart(body, it.type, it.url);
+          }
+
+          card.appendChild(body);
+          cont.appendChild(card);
+        });
+      }
+
+      function setupCommunityGreetings(){
+        var dialog = el('#greetingDialog'), form = el('#greetingForm');
+        var status = el('#greetingStatus'), submit = form.querySelector('[type=submit]');
+        var list = el('#communityGreetings');
+        el('#openGreeting').addEventListener('click', function(){ dialog.showModal(); });
+        el('#closeGreeting').addEventListener('click', function(){ dialog.close(); });
+        form.addEventListener('submit', function(event){
+          event.preventDefault();
+          var data = new FormData(form);
+          submit.disabled = true;
+          status.textContent = 'שולח לאישור…';
+          callServerApi('submitCommunityGreeting', {
+            data: { type: data.get('type'), name: data.get('name'), message: data.get('message') }
+          }).then(function(){
+            form.reset();
+            submit.disabled = false;
+            status.textContent = 'הברכה נשלחה. היא תופיע באתר לאחר אישור.';
+          }).catch(function(){
+            submit.disabled = false;
+            status.textContent = 'השליחה נכשלה. אפשר לנסות שוב.';
+          });
+        });
+
+        function greetingLine(item){
+          var line = document.createElement('p');
+          line.textContent = 'מזל טוב ל' + item.name + ' · ' + item.type + (item.message ? ' — ' + item.message : '');
+          return line;
+        }
+        var expiryTimer;
+        function render(items){
+          clearTimeout(expiryTimer);
+          items = items.filter(function(item){return item.expiresAt > Date.now();});
+          var wasOpen = !!list.querySelector('details[open]');
+          list.replaceChildren();
+          if (!items.length) return;
+          list.appendChild(greetingLine(items[0]));
+          if (items.length > 1){
+            var details = document.createElement('details'), summary = document.createElement('summary');
+            summary.textContent = 'לכל הברכות';
+            details.open = wasOpen;
+            details.appendChild(summary);
+            items.slice(1).forEach(function(item){details.appendChild(greetingLine(item));});
+            list.appendChild(details);
+          }
+          var expiry = Math.min.apply(null, items.map(function(item){return item.expiresAt;}));
+          expiryTimer = setTimeout(function(){render(items);}, Math.max(1, expiry - Date.now()));
+        }
+        function refresh(){
+          callServerApi('getCommunityGreetings')
+            .then(render)
+            .catch(function(){
+              console.warn('Community greetings could not be refreshed');
+            });
+        }
+        refresh();
+        window.setInterval(refresh, 5 * 60 * 1000);
+      }
+
+      function init(){
+        setupCommunityGreetings();
+        setupDocumentViewer();
+        setupScrollHint();
+        setupMobilePanels();
+        setupDedications();
+        setupSectionBack();
+        callServerApi('recordAnalytics', { event: 'page_view', label: '' })
+          .catch(function(err){ console.warn('page analytics failed:',err); });
+
+        try{
+          var stale = JSON.parse(localStorage.getItem('appPayload:v10') || 'null');
+          if (stale){
+            renderHeader(stale);
+            renderFeatured(stale.featured);
+            renderSchedule(stale.schedule);
+            buildNav(stale.sections);
+            openSectionFromUrl(stale.sections);
+          }
+        }catch(e){}
+
+        callServerApi('getAppData')
+          .then(function(data){
+            renderHeader(data); renderFeatured(data.featured); renderSchedule(data.schedule); buildNav(data.sections);
+            try{ localStorage.setItem('appPayload:v10', JSON.stringify(data)); }catch(e){}
+
+            callServerApi('getFeatured')
+              .then(function(freshFeatured){
+                renderFeatured(freshFeatured);
+                try{
+                  var saved = JSON.parse(localStorage.getItem('appPayload:v10') || '{}');
+                  saved.featured = freshFeatured;
+                  localStorage.setItem('appPayload:v10', JSON.stringify(saved));
+                }catch(e){}
+              })
+              .catch(function(err){ console.error('getFeatured refresh failed:', err); });
+
+            if (data.featured && data.featured.highlight){
+              callServerApi('getItemByKey', { key: data.featured.highlight })
+                .then(function(item){
+                  if (!item) return;
+                  var box = el('#featured'), wrap=document.createElement('div'); wrap.className='item';
+                  var h=document.createElement('h4'); h.textContent='המלצה: ' + (item.title || ''); wrap.appendChild(h);
+                  wrap.appendChild(pillForType(item.type));
+                  var body=document.createElement('div'); body.className='body';
+                  if (item.text && (!item.url || item.type==='text')) body.textContent=item.text||'';
+                  else if (item.text){ var d=document.createElement('div'); d.style.marginBottom='6px'; d.textContent=item.text; body.appendChild(d); }
+                  if (item.url){ renderUrlSmart(body, item.type, item.url); }
+                  wrap.appendChild(body); box.appendChild(wrap);
+                })
+                .catch(function(err){ console.error('getItemByKey failed:', err); });
+            }
+
+            if (data.gate && data.gate.block){
+              var g=el('#gate'), p=el('#gateUntil');
+              if (data.gate.until){ var d2=new Date(data.gate.until); p.textContent='האתר ישוב לפעול לאחר צאת השבת/החג: ' + d2.toLocaleString('he-IL'); }
+              g.style.display='flex';
+            }
+          })
+          .catch(function(err){
+            console.error('getAppData failed:', err);
+            showError('#featured','שגיאה בטעינת נתוני אפליקציה. ודא הרשאות פריסה (Execute as: Me) ושמות טאבים/כותרות.');
+            showError('#navButtons','טעינת תפריט נכשלה');
+            showError('#scheduleList','טעינת לוח זמנים נכשלה');
+          });
+      }
+
+      init();
+    })();
+
+    callServerApi('ping')
+      .then(function(x){ console.log('PING:', x); })
+      .catch(function(e){ console.error('PING ERROR:', e && e.message ? e.message : e); });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

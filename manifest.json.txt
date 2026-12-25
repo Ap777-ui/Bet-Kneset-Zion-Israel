@@ -1,0 +1,17 @@
+﻿{
+  "name": "בית כנסת ציון ישראל",
+  "short_name": "ציון ישראל",
+  "start_url": "./",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "he",
+  "background_color": "#f7f9fc",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
