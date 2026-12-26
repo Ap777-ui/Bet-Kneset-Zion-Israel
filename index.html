@@ -88,7 +88,8 @@
 
     /* לחיצים (שמאל) */
     .nav-btn{width:100%;display:block;text-align:center;padding:14px 12px;margin-bottom:10px;border-radius:999px;border:2px solid #1c56c9;background:#fff;color:#1c56c9;font-weight:700;font-size:16px;cursor:pointer}
-    .nav-btn.active{background:#985318;border-color:#713907;color:#fff}
+    #navButtons .nav-btn[aria-current="true"]{background:#985318;border-color:#713907;color:#fff}
+    .main-center{overflow-anchor:none}
     .nav-home{border-style:dashed;color:#0f3aa7;border-color:#0f3aa7}
     .nav-home:hover{background:#eef4ff}
 
@@ -384,7 +385,7 @@
       <!-- ימין: לוח שבועי -->
       <aside class="card schedule side-panel panel-collapsed" id="schedulePanel">
         <div class="side-panel-body">
-          <h3>לוח זמנים שבועי ועדכונים</h3>
+          <h3>לוח זמנים ועדכונים בית כנסת "ציון ישראל"</h3>
           <p class="panel-fold-note">לקיפול הלוח, לחצו שוב על „זמני תפילות ושיעורים”.</p>
           <div id="scheduleList" class="placeholder">טוען לוח זמנים...</div>
         </div>
@@ -815,7 +816,7 @@
         var url=normalizeUrl(opts.url||''), type=String(opts.type||'').toLowerCase();
         var cont=el('#sectionContent');
         if(!url || !cont) return;
-        els('.nav-btn').forEach(function(x){x.classList.remove('active');});
+        selectSectionButton(null);
         toggleFeatured(false);
         cont.innerHTML='';
         var wrap=document.createElement('section'); wrap.className='inline-document';
@@ -1125,9 +1126,16 @@
 
       var sectionRequest = 0;
 
+      function selectSectionButton(selected){
+        els('#navButtons .nav-btn').forEach(function(button){
+          if (button === selected) button.setAttribute('aria-current', 'true');
+          else button.removeAttribute('aria-current');
+        });
+      }
+
       function goHome(scroll){
         sectionRequest++;
-        els('.nav-btn').forEach(function(x){ x.classList.remove('active'); });
+        selectSectionButton(null);
         toggleFeatured(true);
         el('#sectionContent').textContent = 'בחרו מדור מהתפריט כדי להציג תוצאות.';
         if (scroll !== false && window.innerWidth < 900){ document.querySelector('.container').scrollIntoView({behavior:'smooth', block:'start'}); }
@@ -1141,9 +1149,11 @@
         sections.forEach(function(name){
           var b = document.createElement('button'); b.className='nav-btn'; b.type='button'; b.textContent=name;
           b.addEventListener('click', function(){
-            var alreadyOpen = b.classList.contains('active');
-            els('.nav-btn').forEach(function(x){ x.classList.remove('active'); });
-            b.classList.add('active'); toggleFeatured(false); loadSection(name);
+            var alreadyOpen = b.getAttribute('aria-current') === 'true';
+            selectSectionButton(b);
+            if (window.innerWidth < 900) b.blur();
+            toggleFeatured(false);
+            loadSection(name);
             if (alreadyOpen) return;
             callServerApi('recordAnalytics', { event: 'section_open', label: name })
               .catch(function(err){ console.warn('section analytics failed:',err); });
@@ -1261,25 +1271,31 @@
 
       function loadSection(name){
         var request = ++sectionRequest;
+        function scrollToSectionStart(){
+          if (request === sectionRequest) scrollToMobileContent(el('#sectionBackRow'));
+        }
         var cached = _readSectionCache(name, 5*60*1000);
         if (cached){
           renderSectionItems(cached);
-          scrollToMobileContent(el('#sectionBackRow'));
+          scrollToSectionStart();
           return;
         }
 
         el('#sectionContent').innerHTML = '<div class="item">טוען…</div>';
-        scrollToMobileContent(el('#sectionBackRow'));
+        scrollToSectionStart();
         callServerApi('getSectionPayload', { name: name })
           .then(function(payload){
             var items = (payload && payload.items) ? payload.items : [];
             _writeSectionCache(name, items);
-            if (request === sectionRequest) renderSectionItems(items);
+            if (request !== sectionRequest) return;
+            renderSectionItems(items);
+            scrollToSectionStart();
           })
           .catch(function(err){
             if (request !== sectionRequest) return;
             console.error('getSectionPayload failed:', err);
             showError('#sectionContent', 'שגיאה בטעינת תוכן: ' + (err && err.message ? err.message : err));
+            scrollToSectionStart();
           });
       }
 
