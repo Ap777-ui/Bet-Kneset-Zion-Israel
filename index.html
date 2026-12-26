@@ -88,7 +88,7 @@
 
     /* לחיצים (שמאל) */
     .nav-btn{width:100%;display:block;text-align:center;padding:14px 12px;margin-bottom:10px;border-radius:999px;border:2px solid #1c56c9;background:#fff;color:#1c56c9;font-weight:700;font-size:16px;cursor:pointer}
-    .nav-btn.active{background:#1c56c9;color:#fff}
+    .nav-btn.active{background:#985318;border-color:#713907;color:#fff}
     .nav-home{border-style:dashed;color:#0f3aa7;border-color:#0f3aa7}
     .nav-home:hover{background:#eef4ff}
 
@@ -196,6 +196,14 @@
     .sch-top{display:flex;justify-content:space-between;font-weight:700}
     .sch-mid{display:flex;gap:8px;color:#233}
     .sch-desc{color:#475467;font-size:13px;margin-top:4px}
+    @media (max-width:899px){
+      #schedulePanel{padding:8px}
+      #schedulePanel h3{margin:0 0 4px;font-size:1rem}
+      #schedulePanel .panel-fold-note{margin:2px 0 5px}
+      #scheduleList .sch-item{padding:3px 6px;margin-bottom:3px;border-radius:7px;font-size:.8125rem;line-height:1.25}
+      #scheduleList .sch-mid{gap:4px;flex-wrap:wrap}
+      #scheduleList .sch-desc{margin-top:1px;font-size:.75rem}
+    }
 
     /* שמות לתפילה ולהקדשה */
     .dedications-card{margin:16px 0;padding:0;overflow:hidden;border:1px solid #d7e0ff;border-radius:14px;background:#fff}
@@ -842,6 +850,13 @@
         window.setInterval(sync,1500);
       }
 
+      function scrollToMobileContent(target){
+        if (!target || window.innerWidth >= 900) return;
+        var navigation = el('.panel-launcher');
+        var offset = navigation ? navigation.getBoundingClientRect().height : 0;
+        window.scrollTo(0, Math.max(0, window.scrollY + target.getBoundingClientRect().top - offset - 6));
+      }
+
       function setupMobilePanels(){
         var grid = el('.grid');
         function syncGrid(){
@@ -866,7 +881,7 @@
             syncButton();
             syncGrid();
             if (window.innerWidth < 900 && !panel.classList.contains('panel-collapsed')){
-              panel.scrollIntoView({block:'start'});
+              scrollToMobileContent(panel.id === 'schedulePanel' ? el('#scheduleList') : panel);
             }
           });
         });
@@ -1108,7 +1123,10 @@
         if(button) button.addEventListener('click',goHome);
       }
 
+      var sectionRequest = 0;
+
       function goHome(scroll){
+        sectionRequest++;
         els('.nav-btn').forEach(function(x){ x.classList.remove('active'); });
         toggleFeatured(true);
         el('#sectionContent').textContent = 'בחרו מדור מהתפריט כדי להציג תוצאות.';
@@ -1123,12 +1141,12 @@
         sections.forEach(function(name){
           var b = document.createElement('button'); b.className='nav-btn'; b.type='button'; b.textContent=name;
           b.addEventListener('click', function(){
-            if (b.classList.contains('active')) { goHome(); return; }
+            var alreadyOpen = b.classList.contains('active');
             els('.nav-btn').forEach(function(x){ x.classList.remove('active'); });
             b.classList.add('active'); toggleFeatured(false); loadSection(name);
+            if (alreadyOpen) return;
             callServerApi('recordAnalytics', { event: 'section_open', label: name })
               .catch(function(err){ console.warn('section analytics failed:',err); });
-            if (window.innerWidth < 900){ document.querySelector('.container').scrollIntoView({behavior:'smooth', block:'start'}); }
           });
           nav.appendChild(b);
         });
@@ -1242,20 +1260,24 @@
       }
 
       function loadSection(name){
+        var request = ++sectionRequest;
         var cached = _readSectionCache(name, 5*60*1000);
         if (cached){
           renderSectionItems(cached);
+          scrollToMobileContent(el('#sectionBackRow'));
           return;
         }
 
         el('#sectionContent').innerHTML = '<div class="item">טוען…</div>';
+        scrollToMobileContent(el('#sectionBackRow'));
         callServerApi('getSectionPayload', { name: name })
           .then(function(payload){
             var items = (payload && payload.items) ? payload.items : [];
             _writeSectionCache(name, items);
-            renderSectionItems(items);
+            if (request === sectionRequest) renderSectionItems(items);
           })
           .catch(function(err){
+            if (request !== sectionRequest) return;
             console.error('getSectionPayload failed:', err);
             showError('#sectionContent', 'שגיאה בטעינת תוכן: ' + (err && err.message ? err.message : err));
           });
@@ -1266,7 +1288,7 @@
         cont.innerHTML = '';
 
         if (!items.length){
-          goHome();
+          cont.textContent = 'אין תוכן להצגה במדור זה.';
           return;
         }
 
