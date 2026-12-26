@@ -70,7 +70,7 @@
     .panel-toggle{min-width:190px;border:0;border-radius:999px;background:#1c56c9;color:#fff;padding:12px 20px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(28,86,201,.25)}
     .panel-toggle:hover,.panel-toggle:focus-visible{background:#0f3f9f;outline:3px solid #b9d0ff;outline-offset:2px}
     .panel-toggle[aria-expanded="true"]{background:#163f98}
-    .panel-launcher .panel-toggle[aria-expanded="true"]{
+    .panel-launcher .panel-toggle[aria-current="true"]{
       background:#09275e;
       box-shadow:inset 0 -4px 0 #9cc4ff;
     }
@@ -858,6 +858,15 @@
         window.scrollTo(0, Math.max(0, window.scrollY + target.getBoundingClientRect().top - offset - 6));
       }
 
+      var showNavigationPanel = function(){};
+
+      function markNavigationButton(selected){
+        els('.panel-launcher .panel-toggle').forEach(function(button){
+          if (button === selected) button.setAttribute('aria-current','true');
+          else button.removeAttribute('aria-current');
+        });
+      }
+
       function setupMobilePanels(){
         var grid = el('.grid');
         function syncGrid(){
@@ -867,6 +876,15 @@
           grid.classList.toggle('nav-collapsed', !!(nav && nav.classList.contains('panel-collapsed')));
           grid.classList.toggle('schedule-collapsed', !!(schedule && schedule.classList.contains('panel-collapsed')));
         }
+        var panels = [];
+        showNavigationPanel = function(selected){
+          panels.forEach(function(entry){
+            entry.panel.classList.toggle('panel-collapsed', entry.button !== selected);
+            entry.sync();
+          });
+          markNavigationButton(selected);
+          syncGrid();
+        };
         els('.panel-launcher [data-panel]').forEach(function(button){
           var panel = el(button.dataset.panel);
           if (!panel) return;
@@ -876,19 +894,24 @@
             button.setAttribute('aria-label', collapsed ? button.dataset.collapsedLabel : button.dataset.expandedLabel);
             button.textContent = panel.id === 'nav' ? 'מדורים' : 'זמני תפילות ושיעורים';
           }
+          panels.push({button:button,panel:panel,sync:syncButton});
           syncButton();
           button.addEventListener('click', function(){
-            panel.classList.toggle('panel-collapsed');
-            syncButton();
-            syncGrid();
+            var opening = panel.classList.contains('panel-collapsed');
+            if (opening) goHome(false);
+            showNavigationPanel(opening ? button : null);
             if (window.innerWidth < 900 && !panel.classList.contains('panel-collapsed')){
               scrollToMobileContent(panel.id === 'schedulePanel' ? el('#scheduleList') : panel);
             }
           });
         });
-        el('#quickHome').addEventListener('click', function(){ goHome(); });
+        el('#quickHome').addEventListener('click', function(){
+          goHome();
+          markNavigationButton(this);
+        });
         el('#quickDedications').addEventListener('click', function(){
           goHome(false);
+          markNavigationButton(this);
           el('#dedicationsCard').scrollIntoView({block:'start'});
         });
         syncGrid();
@@ -1136,6 +1159,7 @@
       function goHome(scroll){
         sectionRequest++;
         selectSectionButton(null);
+        showNavigationPanel(null);
         toggleFeatured(true);
         el('#sectionContent').textContent = 'בחרו מדור מהתפריט כדי להציג תוצאות.';
         if (scroll !== false && window.innerWidth < 900){ document.querySelector('.container').scrollIntoView({behavior:'smooth', block:'start'}); }
@@ -1151,6 +1175,7 @@
           b.addEventListener('click', function(){
             var alreadyOpen = b.getAttribute('aria-current') === 'true';
             selectSectionButton(b);
+            showNavigationPanel(null);
             if (window.innerWidth < 900) b.blur();
             toggleFeatured(false);
             loadSection(name);
